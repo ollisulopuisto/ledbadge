@@ -124,7 +124,7 @@ def render_pixel_text(text: str, spacing: int = 0) -> tuple[Image.Image, int]:
     img = Image.new("1", (total_w, height), 0)
     px = img.load()
     x = 0
-    for glyph, w in zip(glyphs, widths):
+    for glyph, w in zip(glyphs, widths, strict=True):
         for y, row in enumerate(glyph):
             for dx, ch in enumerate(row):
                 if ch == "#":

@@ -27,8 +27,8 @@ class PixelFontAndThresholdTests(unittest.TestCase):
     def test_threshold_controls_stroke_thickness(self):
         thin = core.render_text("Hello", size=10, threshold=200)[0]
         thick = core.render_text("Hello", size=10, threshold=60)[0]
-        thin_lit = sum(thin.getdata())
-        thick_lit = sum(thick.getdata())
+        thin_lit = sum(thin.get_flattened_data())
+        thick_lit = sum(thick.get_flattened_data())
         self.assertGreater(thick_lit, thin_lit)
 
     def test_message_threshold_validation(self):

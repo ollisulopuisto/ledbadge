@@ -264,7 +264,7 @@ def _draw_text(text: str, font: ImageFont.FreeTypeFont, spacing: int,
         draw.text((4, 4), text, font=font, fill=fill)  # keeps the font's kerning
     else:
         x = 4.0
-        for ch, advance in zip(text, advances):
+        for ch, advance in zip(text, advances, strict=True):
             draw.text((round(x), 4), ch, font=font, fill=fill)
             x += advance + spacing
     if threshold:
@@ -308,6 +308,8 @@ def render_text(text: str, font: str = DEFAULT_FONT, bold: bool = True, size: in
             return Image.new("1", (1, max_height), 0), candidate
         if ink.height <= max_height and (max_width is None or ink.width <= max_width):
             break
+    if ink is None:
+        return Image.new("1", (1, max_height), 0), used
     if ink.height > max_height:
         ink = ink.crop((0, 0, ink.width, max_height))
     return ink, used
