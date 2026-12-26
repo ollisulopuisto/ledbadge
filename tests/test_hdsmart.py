@@ -107,6 +107,7 @@ class HDSmartTests(unittest.TestCase):
         self.assertGreater(off1, off0 + 35)
         self.assertEqual(payload[off0 + 2:off0 + 6], bytes([0, 5, 3, 1]))
         self.assertEqual(payload[off0 + 6], 0)
+        self.assertEqual(payload[off0 + 8], 0)  # pheader[8]=1 latches a sticky dotted line on scroll
         self.assertEqual(payload[off1 + 2:off1 + 6], bytes([3, 3, 0, 0]))
         self.assertTrue(payload.endswith(core.HDSMART_ATLAS))
 
