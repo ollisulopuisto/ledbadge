@@ -6,14 +6,14 @@ import sys
 
 from PySide6.QtCore import QLocale, QSize, Qt, QTimer
 from PySide6.QtGui import QFont, QIcon, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialog, QFontComboBox,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFontComboBox,
                                QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
                                QPushButton, QSizePolicy, QSlider, QSplitter, QToolButton, QVBoxLayout,
                                QWidget)
 
 from . import __version__, i18n
-from .core import (DEFAULT_FONT, FRAMES, MAX_MESSAGES, MAX_SPACING, MIN_SPACING, MODES,
+from .core import (DEFAULT_FONT, FRAMES, HDSMART_BORDERS, MAX_MESSAGES, MAX_SPACING, MIN_SPACING, MODES,
                    PIXEL_FONT_NAME, BadgeError, Message,
                    bitmap_rows, build_payload, device_writable, find_device, image_to_pixels, load_image,
                    load_preset, render_message, save_preset, send_messages)
@@ -267,7 +267,17 @@ class MainWindow(QMainWindow):
         r.addLayout(size_grid)
         r.addSpacing(6)
         r.addWidget(section_label(tr("Frame")))
+        self.border_box = QComboBox()
+        for idx, name in enumerate(HDSMART_BORDERS):
+            self.border_box.addItem(f"{idx}: {tr(name)}" if idx else tr("Follow frame"))
+        self.border_box.setToolTip(tr("Built-in animated border (HDSmart 0483:5750 badges)"))
+        self.border_box.currentIndexChanged.connect(self.controls_changed)
+        border_row = QHBoxLayout()
+        border_row.addWidget(QLabel(tr("HW Border")))
+        border_row.addWidget(self.border_box, 1)
+
         r.addLayout(frame_grid)
+        r.addLayout(border_row)
         r.addSpacing(6)
         r.addWidget(section_label(tr("Effect")))
         r.addLayout(mode_grid)
@@ -365,6 +375,7 @@ class MainWindow(QMainWindow):
         self.spacing_slider.setValue(m.spacing)
         self.threshold_slider.setValue(m.threshold)
         self.frame_group.button(FRAMES.index(m.frame)).setChecked(True)
+        self.border_box.setCurrentIndex(m.border)
         self.mode_group.button(MODES.index(m.mode)).setChecked(True)
         self.speed_slider.setValue(m.speed)
         self.blink_box.setChecked(m.blink)
@@ -383,6 +394,7 @@ class MainWindow(QMainWindow):
         m.spacing = self.spacing_slider.value()
         m.threshold = self.threshold_slider.value()
         m.frame = FRAMES[self.frame_group.checkedId()]
+        m.border = self.border_box.currentIndex()
         m.mode = MODES[self.mode_group.checkedId()]
         m.speed = self.speed_slider.value()
         m.blink = self.blink_box.isChecked()

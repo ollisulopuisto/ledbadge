@@ -199,6 +199,18 @@ class HDSmartTests(unittest.TestCase):
         bits = payload[off0 + 35:off0 + 35 + 2 * chunk_bytes]
         self.assertEqual(bits[chunk_bytes:], bytes([0xFF] * chunk_bytes))
 
+    def test_hdsmart_border_ids(self):
+        self.assertEqual(len(core.HDSMART_BORDERS), 15)
+        for bid in (1, 8, 13, 14):
+            msg = core.Message(text="HI!", mode="fixed", border=bid)
+            payload = core.build_hdsmart_payload([msg])
+            off0 = struct.unpack_from(">I", payload, 50)[0]
+            self.assertEqual(payload[off0 + 6:off0 + 8], bytes([bid, 5]))
+        with self.assertRaises(core.BadgeError):
+            core.Message(text="HI!", border=15).validate()
+        with self.assertRaises(core.BadgeError):
+            core.Message(text="HI!", border=-1).validate()
+
 
 if __name__ == "__main__":
     unittest.main()

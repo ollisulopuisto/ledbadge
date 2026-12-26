@@ -54,6 +54,12 @@ HDSMART_EFFECTS = {
     "animation": 7,
     "laser": 11,
 }
+HDSMART_BORDERS = [
+    "None", "Random", "Fixed", "Fixed dotted", "Fixed two dot",
+    "Solid flashing", "Dotted twinkles", "Two dot twinkles",
+    "Dotted rotation", "Dashed 2-spot", "Dashed 4-spot", "Dashed 8-spot",
+    "Two lines rotation", "Single line rotation", "Dotted line rotation",
+]
 HDSMART_ATLAS = bytes.fromhex(
     "00160022002e003a00460052005e006a00760082008effff"
     "8f7777777777778fffffffffdf9fdfdfdfdfdf8fffffffff"
@@ -112,6 +118,7 @@ class Message:
     spacing: int = 0  # extra pixels between letters
     threshold: int = 0  # 0 = FreeType 1-bit, 1..255 = grayscale cutoff
     frame: str = "none"
+    border: int = 0  # HDSmart hardware border 0..14 (0 = follow frame)
     mode: str = "left"
     speed: int = 4  # 1..8
     blink: bool = False
@@ -137,6 +144,8 @@ class Message:
             raise BadgeError(f"Spacing must be between {MIN_SPACING} and {MAX_SPACING}")
         if not 0 <= self.threshold <= 255:
             raise BadgeError("Threshold must be between 0 and 255")
+        if not 0 <= self.border <= len(HDSMART_BORDERS) - 1:
+            raise BadgeError(f"Border must be between 0 and {len(HDSMART_BORDERS) - 1}")
 
 
 # --------------------------------------------------------------------------- fonts
@@ -388,7 +397,7 @@ def render_message(msg: Message) -> tuple[Image.Image, int]:
     Returns the bitmap and the font size used (0 for drawings).
     """
     framed = drawn_frame(msg)
-    bordered = msg.frame != "none"  # the badge's own ants need the same margin
+    bordered = msg.frame != "none" or msg.border > 0  # leave room for badge border
     static = msg.mode in STATIC_MODES
     inner_h = HEIGHT - 2 if bordered else HEIGHT
     if msg.pixels:
@@ -534,7 +543,7 @@ def build_hdsmart_payload(messages: list[Message]) -> bytes:
         struct.pack_into(">H", pheader, 0, 30 + len(image_block))
         hold = 0 if msg.mode in ("left", "right") else 3
         pheader[2:6] = bytes([HDSMART_EFFECTS[msg.mode], msg.speed, hold, int(bool(msg.blink))])
-        pheader[6] = 1 if msg.frame == "ants" else 0
+        pheader[6] = msg.border if msg.border else (1 if msg.frame == "ants" else 0)
         pheader[7] = 5  # Default border speed.
         pheader[10] = 1
         pheader[14] = 30

@@ -57,6 +57,7 @@ def parse_args(argv):
                    help="let the messages blink")
     p.add_argument("--frame", default="none", help=f"{', '.join(FRAMES)} (default: none)")
     p.add_argument("--ants", action="store_true", help="short for --frame ants")
+    p.add_argument("--border", default="0", help="HDSmart hardware border 0-14 (default: 0)")
     p.add_argument("-f", "--font", default=DEFAULT_FONT,
                    help=f"font name like 'Roboto Condensed' or a font file (default: {DEFAULT_FONT})")
     p.add_argument("--regular", action="store_true", help="use the regular instead of the bold font")
@@ -83,6 +84,7 @@ def messages_from_args(args) -> list[Message]:
     speeds = per_message(args.speed, n, int, "speed")
     blinks = per_message(args.blink, n, _flag, "blink")
     frames = per_message("ants" if args.ants else args.frame, n, _choice(FRAMES), "frame")
+    borders = per_message(args.border, n, int, "border")
     fonts = per_message(args.font, n, str, "font")
     sizes = per_message(args.size, n, int, "size")
     spacings = per_message(args.spacing, n, int, "spacing")
@@ -90,7 +92,7 @@ def messages_from_args(args) -> list[Message]:
     messages = []
     for i, text in enumerate(args.messages):
         msg = Message(font=fonts[i], bold=not args.regular, size=sizes[i], spacing=spacings[i],
-                      threshold=thresholds[i], frame=frames[i], mode=modes[i],
+                      threshold=thresholds[i], frame=frames[i], border=borders[i], mode=modes[i],
                       speed=speeds[i], blink=blinks[i])
         if text.startswith("@"):
             msg.pixels = load_image(text[1:], invert=args.invert_image)
