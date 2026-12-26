@@ -516,7 +516,7 @@ def pack_hdsmart_bitmap(img: Image.Image) -> bytes:
     return bytes(packed)
 
 
-def build_hdsmart_payload(messages: list[Message]) -> bytes:
+def build_hdsmart_payload(messages: list[Message], auto_rotate: bool = True) -> bytes:
     """Build an HDSmart V3.7 (HD-framed, 0483:5750) payload for 44x11 badges."""
     if not messages:
         raise BadgeError("Add at least one message")
@@ -552,6 +552,7 @@ def build_hdsmart_payload(messages: list[Message]) -> bytes:
         blocks.append(bytes(pheader) + image_block)
     header = bytearray(100)
     header[0] = WIDTH
+    header[2] = 0 if auto_rotate else 1  # HDSmart nPlayMode: 0=rotate all, 1=single preset
     header[49] = len(blocks)
     offset = 100
     for i, block in enumerate(blocks):
@@ -765,14 +766,14 @@ def _send_hdsmart(payload: bytes, device: str) -> None:
 
 
 def send_messages(messages: list[Message], brightness: int = 100,
-                  device: str | None = None) -> tuple[str, int]:
+                  device: str | None = None, auto_rotate: bool = True) -> tuple[str, int]:
     """Encode and write messages using the protocol matching the connected badge."""
     device = device or find_device()
     if not device:
         raise BadgeError("No LED badge found. Plug it in with a data cable "
                          "(many badges ship with a charge-only cable).")
     if device_protocol(device) == "hdsmart":
-        payload = build_hdsmart_payload(messages)
+        payload = build_hdsmart_payload(messages, auto_rotate=auto_rotate)
         _send_hdsmart(payload, device)
         return device, len(payload)
     payload = build_payload(messages, brightness)

@@ -283,7 +283,13 @@ class MainWindow(QMainWindow):
         r.addLayout(mode_grid)
         r.addSpacing(6)
         r.addLayout(sliders)
-        r.addWidget(self.blink_box)
+        self.auto_rotate_box = QCheckBox(tr("Auto-rotate presets (HDSmart)"))
+        self.auto_rotate_box.setChecked(True)
+        flags_row = QHBoxLayout()
+        flags_row.addWidget(self.blink_box)
+        flags_row.addWidget(self.auto_rotate_box)
+        flags_row.addStretch()
+        r.addLayout(flags_row)
         r.addStretch()
         r.addWidget(line)
         r.addLayout(bottom)
@@ -576,7 +582,9 @@ class MainWindow(QMainWindow):
 
     def send_to_badge(self):
         try:
-            device, sent_bytes = send_messages(copy.deepcopy(self.messages), self.brightness)
+            device, sent_bytes = send_messages(
+                copy.deepcopy(self.messages), self.brightness,
+                auto_rotate=self.auto_rotate_box.isChecked())
         except BadgeError as exc:
             QMessageBox.warning(self, tr("Send to badge"), str(exc))
             return

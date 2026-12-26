@@ -212,6 +212,11 @@ class HDSmartTests(unittest.TestCase):
         with self.assertRaises(core.BadgeError):
             core.Message(text="HI!", border=-1).validate()
 
+    def test_build_hdsmart_payload_auto_rotate_header(self):
+        msg = core.Message(text="HI!", mode="fixed")
+        self.assertEqual(core.build_hdsmart_payload([msg])[2], 0)
+        self.assertEqual(core.build_hdsmart_payload([msg], auto_rotate=False)[2], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

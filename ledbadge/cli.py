@@ -58,6 +58,8 @@ def parse_args(argv):
     p.add_argument("--frame", default="none", help=f"{', '.join(FRAMES)} (default: none)")
     p.add_argument("--ants", action="store_true", help="short for --frame ants")
     p.add_argument("--border", default="0", help="HDSmart hardware border 0-14 (default: 0)")
+    p.add_argument("--no-rotate", action="store_true",
+                   help="HDSmart: stay on current preset instead of auto-rotating")
     p.add_argument("-f", "--font", default=DEFAULT_FONT,
                    help=f"font name like 'Roboto Condensed' or a font file (default: {DEFAULT_FONT})")
     p.add_argument("--regular", action="store_true", help="use the regular instead of the bold font")
@@ -128,7 +130,8 @@ def main(argv=None) -> int:
         if args.dry_run:
             print(f"{len(payload)} bytes, not sent (dry run)")
             return 0
-        device, sent_bytes = send_messages(messages, brightness, args.device)
+        device, sent_bytes = send_messages(
+            messages, brightness, args.device, auto_rotate=not args.no_rotate)
     except BadgeError as exc:
         print(f"ledbadge: {exc}", file=sys.stderr)
         return 1
